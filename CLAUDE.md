@@ -10,6 +10,7 @@ Field-level conventions live in `.claude/rules/`:
 | `python.md` | how the code is written — structure, types, errors, tests, dependencies |
 | `commit-messages.md` | the commit format, enforced by `tools/check_commit_msg.py` |
 | `versioning.md` | version bumps, the changelog, release steps |
+| `readme.md` | what belongs in the README and what stays out of it |
 
 The rules below are specific to this project and override general preference.
 
@@ -77,4 +78,6 @@ docs/                      generated contract doc, source survey, gaps, plan
   (`feat(scope): lowercase subject`); `python tools/check_commit_msg.py --message "..."`
   to check before committing.
 - `.data/` and `*.xlsx` stay out of git.
+- README changes keep the English and Chinese versions in step, and keep code
+  conventions, directory trees and version numbers out (`.claude/rules/readme.md`).
 - Every bug fix gets a test that fails before the fix.
