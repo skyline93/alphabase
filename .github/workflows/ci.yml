@@ -42,6 +42,38 @@ jobs:
       - name: pytest
         run: python -m pytest tests/ -q
 
+  commit-messages:
+    name: commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The validator needs the commit being checked, so a shallow checkout
+          # is not enough for a push or a pull request.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate the commit messages in this change
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" = "push" ]; then
+            base="${{ github.event.before }}"
+            if [ -z "$base" ] || [ "$(git cat-file -t "$base" 2>/dev/null || true)" != "commit" ]; then
+              # New branch, or history rewritten: validate just the new head.
+              range="HEAD~1..HEAD"
+            else
+              range="${base}..HEAD"
+            fi
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="${{ github.event.pull_request.base.sha }}..HEAD"
+          else
+            range="HEAD~1..HEAD"
+          fi
+          echo "checking $range"
+          python tools/check_commit_msg.py --range "$range"
+
   security:
     name: security
     runs-on: ubuntu-latest
