@@ -3,8 +3,15 @@
 A local-first research data foundation for market data. Public repo:
 <https://github.com/skyline93/alphabase>
 
-Field-level conventions live in `.claude/rules/python.md`. The hard rules below
-are specific to this project and override general preference.
+Field-level conventions live in `.claude/rules/`:
+
+| file | governs |
+|---|---|
+| `python.md` | how the code is written — structure, types, errors, tests, dependencies |
+| `commit-messages.md` | the commit format, enforced by `tools/check_commit_msg.py` |
+| `versioning.md` | version bumps, the changelog, release steps |
+
+The rules below are specific to this project and override general preference.
 
 ## Commands
 
@@ -59,9 +66,15 @@ docs/                      generated contract doc, source survey, gaps, plan
 - `restatable = true` on a dataset means its historical rows get rewritten.
   Never use such a dataset for a retrospective judgement, and never derive a
   percentile from it.
+- The package version lives only in `alphabase/__init__.py`; `pyproject.toml`
+  reads it dynamically. `tests/test_version.py` keeps it in step with
+  `CHANGELOG.md`.
 
 ## Before committing
 
 - `pytest` green, `ruff` clean, `mypy` clean, contract validates, docs in sync.
+- Commit message follows `.claude/rules/commit-messages.md`
+  (`feat(scope): lowercase subject`); `python tools/check_commit_msg.py --message "..."`
+  to check before committing.
 - `.data/` and `*.xlsx` stay out of git.
 - Every bug fix gets a test that fails before the fix.

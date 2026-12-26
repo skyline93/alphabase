@@ -22,6 +22,23 @@ python -m alphabase.core.contract
 python tools/gen_contract_doc.py --check
 ```
 
+## Rules
+
+The conventions this project applies are kept in `.claude/rules/` so they can be
+followed (and reviewed) as written rules rather than habits:
+
+| file | governs |
+|---|---|
+| [`.claude/rules/python.md`](.claude/rules/python.md) | code structure, typing, errors, I/O, tests, dependencies |
+| [`.claude/rules/commit-messages.md`](.claude/rules/commit-messages.md) | commit format — Conventional Commits, enforced by CI |
+| [`.claude/rules/versioning.md`](.claude/rules/versioning.md) | version bumps, the changelog, release steps |
+
+Check a commit message before committing:
+
+```bash
+python tools/check_commit_msg.py --message "feat(cli): add --version"
+```
+
 ## Principles
 
 * **The contract is the stable interface.** If a change would alter what a
@@ -36,6 +53,13 @@ python tools/gen_contract_doc.py --check
   modules reviewable.
 * **English** for code, comments and documentation. Chinese market data keeps
   its original labels as data.
+
+## Releasing
+
+Follow [`.claude/rules/versioning.md`](.claude/rules/versioning.md): move the
+`Unreleased` changelog entries under the new version, bump `__version__`, commit
+as `chore(release): X.Y.Z`, then tag `vX.Y.Z` and push the commit and the tag
+together.
 
 ## Adding a data source
 
