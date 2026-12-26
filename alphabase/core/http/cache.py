@@ -16,7 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import pickle
+import pickle  # nosec B403 - the cache only reads files this package wrote
 import time
 from pathlib import Path
 from typing import Any
@@ -49,7 +49,10 @@ class DiskCache:
             ensure_ascii=False,
             default=str,
         )
-        return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+        # A cache key, not a security primitive: collisions would merely show up
+        # as a wrong cache hit, and the payload is re-fetched when it fails to
+        # parse. usedforsecurity=False states that to the scanner and to a reader.
+        return hashlib.sha1(raw.encode("utf-8"), usedforsecurity=False).hexdigest()
 
     def _json_path(self, key: str) -> Path:
         return self.root / f"{key}.json"
@@ -92,7 +95,9 @@ class DiskCache:
         try:
             age = time.time() - path.stat().st_mtime
             with path.open("rb") as fp:
-                return pickle.load(fp), age
+                # nosec B301 - a cache file, written by this package into its own
+                # directory; a corrupted one fails the parse and is ignored.
+                return pickle.load(fp), age  # nosec B301
         except (OSError, pickle.PickleError, EOFError, AttributeError, ValueError):
             return None, float("inf")
 

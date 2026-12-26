@@ -47,12 +47,14 @@ class BackoffPolicy:
         base = self.base_delay if rate_limit else max(1.0, self.base_delay / 2)
         value = base * (2 ** (attempt - 1))
         value = min(value, self.max_delay)
-        return value * (1.0 + random.uniform(-0.15, 0.25))
+        # nosec B311 - jitter must be unpredictable to the caller, which is the
+        # opposite of what a cryptographic generator would be useful for here.
+        return value * (1.0 + random.uniform(-0.15, 0.25))  # nosec B311
 
     def wait_time(self, host: str) -> float:
         """Seconds until the next request to ``host`` may be sent."""
         now = time.time()
-        interval = self.min_interval * (1.0 + random.uniform(0.0, 0.3))
+        interval = self.min_interval * (1.0 + random.uniform(0.0, 0.3))  # nosec B311
         target = max(
             self._blocked_until.get(host, 0.0),
             self._last_request_at.get(host, 0.0) + interval,

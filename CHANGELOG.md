@@ -31,6 +31,14 @@ meaning of its fields changes, whether or not the package is released.
 - CI runs the quality job on Python 3.11, 3.12 and 3.13, matching what the
   README and the package classifiers claim.
 
+### Security
+
+- Bumped the pytest pin to `>=9.0.3` — the previous range allowed 8.4.2, which
+  `pip-audit` reports as vulnerable (PYSEC-2026-1845). Development dependency
+  only, so no released artifact was affected.
+- The cache key hash now declares `usedforsecurity=False`, which is what it
+  always was: a cache key, not a security primitive.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
