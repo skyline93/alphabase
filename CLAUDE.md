@@ -70,6 +70,9 @@ docs/                      generated contract doc, source survey, gaps, plan
 - The package version lives only in `alphabase/__init__.py`; `pyproject.toml`
   reads it dynamically. `tests/test_version.py` keeps it in step with
   `CHANGELOG.md`.
+- The distribution is named `alphabase-market` because `alphabase` on PyPI
+  belongs to an unrelated project. The import name and the CLI command stay
+  `alphabase`. That split is deliberate — do not "simplify" it.
 
 ## Before committing
 

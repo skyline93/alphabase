@@ -40,7 +40,11 @@ def test_pyproject_reads_the_version_from_the_package():
 
     assert "version" in project.get("dynamic", []), "version should be dynamic, not hard-coded"
     assert "version" not in project, "pyproject still hard-codes a version"
-    assert project["name"] == "alphabase"
+    # The distribution name carries a suffix: "alphabase" is taken on PyPI by an
+    # unrelated project. The import name stays "alphabase" -- this split is
+    # deliberate, so a test pins it rather than leaving it to memory.
+    assert project["name"] == "alphabase-market"
+    assert alphabase.__name__ == "alphabase"
 
 
 def test_setuptools_resolves_the_same_version():

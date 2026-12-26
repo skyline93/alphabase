@@ -1,5 +1,5 @@
 [project]
-name = "alphabase"
+name = "alphabase-market"
 dynamic = ["version"]
 description = "AlphaBase -- a local-first research data foundation: contract-driven, source-swappable market data store"
 readme = "README.md"
@@ -46,8 +46,9 @@ version = { attr = "alphabase.__version__" }
 [tool.setuptools.packages.find]
 include = ["alphabase*"]
 
-[tool.setuptools]
-py-modules = ["main"]
+# main.py stays at the repository root as a checkout convenience
+# (`python main.py`); it is not packaged. A top-level module with such a
+# generic name would shadow, or be shadowed by, a user's own main.py.
 
 # ---------------------------------------------------------------------------
 # ruff: lint + format

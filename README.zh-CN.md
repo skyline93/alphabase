@@ -12,7 +12,7 @@
 一个本地优先的市场数据研究底座。契约驱动、数据源可替换、面向长期积累。
 
 ```bash
-pip install alphabase
+pip install alphabase-market
 alphabase export --index 000300
 ```
 
@@ -44,8 +44,18 @@ AlphaBase 是数据底座，不是交易系统。它不做实时行情流、不�
 ## 安装
 
 ```bash
-pip install alphabase
+pip install alphabase-market
 ```
+
+分发名带后缀是因为 PyPI 上的 `alphabase` 属于另一个无关项目。导入名和命令名都仍是
+`alphabase`：
+
+```python
+from alphabase.core.contract import load_contracts
+```
+
+坦率说明一个风险：若把本项目与另一个 `alphabase` 包装在同一个环境里，
+两者会占用同一个导入名，而 pip 不会给出任何提示。请把它们放在不同的虚拟环境中。
 
 需要 Python 3.11 及以上。读取与校验契约本身不需要任何第三方依赖；
 数据源部分使用 akshare、pandas 和 openpyxl。

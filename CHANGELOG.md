@@ -27,6 +27,11 @@ meaning of its fields changes, whether or not the package is released.
 
 ### Changed
 
+- The distribution is now published as **`alphabase-market`**: `alphabase` is
+  taken on PyPI by an unrelated, actively maintained project, so
+  `pip install alphabase` would install the wrong thing. The import name and
+  the command are unchanged (`import alphabase`, `alphabase export`). Nothing
+  was published under the old name, so there is no migration.
 - The README was cut back to a landing page: install and a minimal
   example above the fold, an honest scope section, and links out. The
   development workflow, the lint and type checks, the file-size rule and the

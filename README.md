@@ -13,7 +13,7 @@ A local-first research data foundation for market data. Contract-driven,
 source-swappable, built to accumulate.
 
 ```bash
-pip install alphabase
+pip install alphabase-market
 alphabase export --index 000300
 ```
 
@@ -51,8 +51,19 @@ at read time, so they cannot go stale behind their inputs.
 ## Install
 
 ```bash
-pip install alphabase
+pip install alphabase-market
 ```
+
+The distribution is called `alphabase-market` because `alphabase` on PyPI is an
+unrelated project. The import name and the command are both plain `alphabase`:
+
+```python
+from alphabase.core.contract import load_contracts
+```
+
+One caveat, stated plainly: installing this alongside the other `alphabase`
+package puts two different projects on the same import name, and pip will not
+warn you. Keep them in separate environments.
 
 Python 3.11+ is required. Reading and validating the contract needs no
 third-party dependency at all; the data sources use akshare, pandas and openpyxl.
