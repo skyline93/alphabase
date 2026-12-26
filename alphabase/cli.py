@@ -27,6 +27,7 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.table import Table
 
+from alphabase import __version__
 from alphabase import datasources as ds
 from alphabase.core.http import AkshareClient
 from alphabase.core.report import FetchReport, merge_data, run_step
@@ -38,8 +39,34 @@ CONSOLE = Console()
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
-    help="Export index constituents with market data and financials.",
+    help="AlphaBase -- a local-first research data foundation for market data.",
 )
+
+
+def _version_callback(show: bool) -> None:
+    if show:
+        CONSOLE.print(f"alphabase {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _main(
+    version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show the version and exit.",
+        ),
+    ] = False,
+) -> None:
+    """
+    AlphaBase command line.
+
+    Currently the only command is `export`, which writes an index's constituents
+    with market data and financials to a spreadsheet.
+    """
 
 
 def _setup_logging(verbose: bool) -> None:
