@@ -1,0 +1,76 @@
+# =============================================================================
+# Dataset contracts -- dividends
+# =============================================================================
+# The dividend plan event table is the raw material for everything derived
+# about dividends: payout ratio, consecutive dividend years, dividend yield.
+# Those are computed by the consumer from these events; they are not stored.
+# =============================================================================
+
+[[dataset]]
+id = "dividend.event"
+version = "1.0.0"
+description = "Dividend plan events (one row per dividend per stock): cash dividend, bonus and capitalization shares, ex-dividend date, plan progress"
+grain = ["market", "symbol", "announce_date", "plan_seq"]
+primary_key = ["market", "symbol", "announce_date", "plan_seq"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "daily"
+restatable = false
+notes = """
+plan_seq = the sequence number of the plan under the same announcement date
+(so that several plans announced on the same day do not collide on the primary key).
+The consecutive dividend years must be derived **per year** from this table; no
+"cumulative caliber" field may be used (the cumulative dividend / average
+annual dividend of `stock_history_dividend` is rewritten on every dividend and
+is therefore forbidden in a static table).
+"""
+
+  [[dataset.field]]
+  name = "dividend_per_share"
+  providers = { CN = [
+    { adapter = "cn.sina_div_detail", source_field = "派息", tier = 1 },
+    { adapter = "cn.em_fhps", source_field = "现金分红-现金分红比例", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "dividend_ratio_10"
+  providers = { CN = [
+    { adapter = "cn.cninfo_dividend", source_field = "派息比例", tier = 1 },
+    { adapter = "cn.em_fhps_detail", source_field = "现金分红-现金分红比例", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "bonus_share_ratio"
+  providers = { CN = [
+    { adapter = "cn.cninfo_dividend", source_field = "送股比例", tier = 1 },
+    { adapter = "cn.em_fhps", source_field = "送转股份-送股比例", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "capitalized_ratio"
+  providers = { CN = [
+    { adapter = "cn.cninfo_dividend", source_field = "转增比例", tier = 1 },
+    { adapter = "cn.em_fhps", source_field = "送转股份-转股比例", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "ex_dividend_date"
+  providers = { CN = [
+    { adapter = "cn.cninfo_dividend", source_field = "除权日", tier = 1 },
+    { adapter = "cn.em_fhps", source_field = "除权除息日", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "record_date"
+  providers = { CN = [
+    { adapter = "cn.cninfo_dividend", source_field = "股权登记日", tier = 1 },
+    { adapter = "cn.em_fhps", source_field = "股权登记日", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "dividend_plan_progress"
+  providers = { CN = [
+    { adapter = "cn.cninfo_dividend", source_field = "分红类型", tier = 1 },
+    { adapter = "cn.em_fhps", source_field = "方案进度", tier = 2 },
+  ] }
+

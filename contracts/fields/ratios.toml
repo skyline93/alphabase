@@ -1,0 +1,165 @@
+# =============================================================================
+# Global field registry -- ratios
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "roe_weighted"
+cn = "加权净资产收益率"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "Weighted average return on equity (加权平均净资产收益率): net profit attributable to the parent company / weighted average net assets × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "roe_deducted_weighted"
+cn = "扣非加权净资产收益率"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "Net profit attributable to the parent company excluding non-recurring items / weighted average net assets × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "roe_ttm"
+cn = "净资产收益率(TTM)"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "Net profit attributable to the parent company over the trailing 12 months / equity attributable to the parent company × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "roa_weighted"
+cn = "总资产收益率(加权)"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "Weighted average return on total assets (加权平均总资产收益率) × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "net_margin"
+cn = "销售净利率"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "Net profit / operating revenue × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "ocf_per_share"
+cn = "每股经营现金流"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "ratios"
+caliber = "Net cash flow from operating activities / total share capital at period end"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "ocf_ratio_to_revenue"
+cn = "经营现金净流量对销售收入比率"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "Net cash flow from operating activities / operating revenue × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "ocf_to_net_profit"
+cn = "经营现金净流量与净利润的比率"
+type = "float"
+unit = "ratio"
+category = "ratios"
+caliber = "Net cash flow from operating activities / net profit"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "current_ratio"
+cn = "流动比率"
+type = "float"
+unit = "ratio"
+category = "ratios"
+caliber = "Current assets / current liabilities"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "quick_ratio"
+cn = "速动比率"
+type = "float"
+unit = "ratio"
+category = "ratios"
+caliber = "(Current assets − inventory) / current liabilities"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "cash_ratio"
+cn = "现金比率"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "(Monetary funds (货币资金) + trading financial assets) / current liabilities × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "debt_asset_ratio"
+cn = "资产负债率"
+type = "percent"
+unit = "percent"
+category = "ratios"
+caliber = "Total liabilities / total assets × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "equity_multiplier"
+cn = "权益系数"
+type = "float"
+unit = "ratio"
+category = "ratios"
+caliber = "Total assets / total shareholders' equity (股东权益合计)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "debt_equity_ratio"
+cn = "产权比率"
+type = "float"
+unit = "percent"
+category = "ratios"
+caliber = "Total liabilities / total shareholders' equity (股东权益合计) × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "inventory_turnover"
+cn = "存货周转率"
+type = "float"
+unit = "ratio"
+category = "ratios"
+caliber = "Cost of sales / average inventory balance"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "receivable_turnover"
+cn = "应收账款周转率"
+type = "float"
+unit = "ratio"
+category = "ratios"
+caliber = "Operating revenue / average accounts receivable balance"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "total_asset_turnover"
+cn = "总资产周转率"
+type = "float"
+unit = "ratio"
+category = "ratios"
+caliber = "Operating revenue / average total assets"
+applicable_markets = ["CN", "HK", "US"]
+
+# ---------------------------------------------------------------- Financial - Balance sheet

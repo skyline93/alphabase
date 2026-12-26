@@ -1,0 +1,344 @@
+# =============================================================================
+# Dataset contracts -- financial statements
+# =============================================================================
+# Key caliber divergences (**must be written out explicitly; downstream code
+# must not guess**):
+#   * quarterly      = reporting-period **cumulative** basis (year start to the
+#                      end of the reporting period)
+#   * single_quarter = single-quarter basis (the figure for that quarter only)
+#   * annual         = fiscal-year basis
+#   * statement      = all line items of the three statements, long table
+#                      (line item x fiscal year)
+# The same metric differs between these tables because the basis differs --
+# that is not an error, it is the point. A consumer has to know which table
+# it reads.
+# =============================================================================
+
+[[dataset]]
+id = "financial.quarterly"
+version = "1.0.0"
+description = "Quarterly financial metrics (cumulative basis): revenue / profit / EPS / ROE / cash flow / balance sheet"
+grain = ["market", "symbol", "report_period"]
+primary_key = ["market", "symbol", "report_period"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "quarterly"
+restatable = true          # a report correction announcement restates history -> announcement_date must be kept
+announcement_date_field = "announcement_date"
+notes = "report_period = the report period end date in YYYYMMDD. The disclosure point in time is stored separately as announcement_date."
+
+  [[dataset.field]]
+  name = "revenue"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "营业总收入-营业总收入", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "TOTALOPERATEREVE", tier = 2 },
+    { adapter = "cn.ths_fin_key", source_field = "营业总收入", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "revenue_yoy"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "营业总收入-同比增长", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "TOTALOPERATEREVETZ", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_parent"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "净利润-净利润", tier = 1 },
+    { adapter = "cn.em_lrb", source_field = "PARENT_NETPROFIT", tier = 2 },
+    { adapter = "cn.em_fin_main", source_field = "PARENTNETPROFIT", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_parent_yoy"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "净利润-同比增长", tier = 1 },
+    { adapter = "cn.em_lrb", source_field = "PARENT_NETPROFIT_RATIO", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_deducted"
+  caliber = "Net profit attributable to the parent company after excluding non-recurring gains and losses (扣非归母净利润) (cumulative basis). **The East Money F10 key indicators are the only confirmed source for A-shares**"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "KCFJCXSYJLR", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "扣除非经常性损益后的净利润(元)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_deducted_yoy"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "KCFJCXSYJLRTZ", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "eps_basic"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "每股收益", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "EPSJB", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "eps_deducted"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "EPSKCJB", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "扣除非经常性损益后的每股收益(元)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "bps"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "每股净资产", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "BPS", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "roe_weighted"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "净资产收益率", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "ROEJQ", tier = 2 },
+    { adapter = "cn.sina_fin_ind", source_field = "加权净资产收益率(%)", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "roe_deducted_weighted"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "ROEKCJQ", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "roe_ttm"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "ROETTM", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "gross_margin"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "销售毛利率", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "XSMLL", tier = 2 },
+    { adapter = "cn.sina_fin_ind", source_field = "销售毛利率(%)", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_margin"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "XSJLL", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "销售净利率(%)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "roa_weighted"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "ZZCJLL", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "ocf_per_share"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "每股经营现金流量", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "MGJYXJJE", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "ocf_ratio_to_revenue"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "JYXJLYYSR", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "经营现金净流量对销售收入比率(%)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "ocf_to_net_profit"
+  providers = { CN = [
+    { adapter = "cn.sina_fin_ind", source_field = "经营现金净流量与净利润的比率", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "debt_asset_ratio"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "资产负债率", tier = 1 },
+    { adapter = "cn.em_fin_main", source_field = "ZCFZL", tier = 2 },
+    { adapter = "cn.sina_fin_ind", source_field = "资产负债率(%)", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "current_ratio"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "LD", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "流动比率", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "quick_ratio"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "SD", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "速动比率", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "cash_ratio"
+  providers = { CN = [
+    { adapter = "cn.sina_fin_ind", source_field = "现金比率(%)", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "equity_multiplier"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "QYCS", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "debt_equity_ratio"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "CQBL", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "产权比率(%)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "inventory_turnover"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "CHZZL", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "存货周转率(次)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "receivable_turnover"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "YSZKZZL", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "应收账款周转率(次)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "total_asset_turnover"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "TOAZZL", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "总资产周转率(次)", tier = 2 },
+  ] }
+
+# ---------------------------------------------------------------- Single-quarter metrics
+[[dataset]]
+id = "financial.single_quarter"
+version = "1.0.0"
+description = "Single-quarter financial metrics (current-period figures, not cumulative): used for TTM, quarter-over-quarter comparison and trend detection"
+grain = ["market", "symbol", "report_period"]
+primary_key = ["market", "symbol", "report_period"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "quarterly"
+restatable = true
+notes = "Same report_period granularity as quarterly, but the **caliber of the values differs** (current period vs cumulative). TTM = sum of the four quarters of the current year − sum of the four quarters of the prior year."
+
+  [[dataset.field]]
+  name = "revenue"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main_q", source_field = "TOTALOPERATEREVE", tier = 1 },
+    { adapter = "cn.em_profit_single", source_field = "TOTAL_OPERATE_INCOME", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_parent"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main_q", source_field = "PARENTNETPROFIT", tier = 1 },
+    { adapter = "cn.em_profit_single", source_field = "PARENT_NETPROFIT", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_deducted"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main_q", source_field = "KCFJCXSYJLR", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "gross_margin"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main_q", source_field = "XSMLL", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "roe_weighted"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main_q", source_field = "ROEJQ", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "ocf"
+  providers = { CN = [
+    { adapter = "cn.em_cash_single", source_field = "NETCASH_OPERATE", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "capex"
+  providers = { CN = [
+    { adapter = "cn.em_cash_single", source_field = "CONSTRUCT_LONG_ASSET", tier = 1 },
+  ] }
+
+# ---------------------------------------------------------------- Annual metrics
+[[dataset]]
+id = "financial.annual"
+version = "1.0.0"
+description = "Annual financial metrics: the main table of the ten-year series"
+grain = ["market", "symbol", "fiscal_year"]
+primary_key = ["market", "symbol", "fiscal_year"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "annual"
+restatable = true
+notes = "fiscal_year = fiscal year (YYYY). It **should match** the 1231 period of quarterly, but this is not enforced -- source-side caliber differences are kept as-is."
+
+  [[dataset.field]]
+  name = "revenue"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "TOTALOPERATEREVE", tier = 1 },
+    { adapter = "cn.ths_fin_key", source_field = "营业总收入", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_parent"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "PARENTNETPROFIT", tier = 1 },
+    { adapter = "cn.em_lrb", source_field = "PARENT_NETPROFIT", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "net_profit_deducted"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "KCFJCXSYJLR", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "扣除非经常性损益后的净利润(元)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "eps_basic"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "EPSJB", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "bps"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "BPS", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "roe_weighted"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "ROEJQ", tier = 1 },
+    { adapter = "cn.sina_fin_ind", source_field = "加权净资产收益率(%)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "gross_margin"
+  providers = { CN = [
+    { adapter = "cn.em_fin_main", source_field = "XSMLL", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "ocf"
+  providers = { CN = [
+    { adapter = "cn.em_xjll", source_field = "经营性现金流-现金流量净额", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "capex"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_cash", source_field = "购建固定资产、无形资产和其他长期资产支付的现金", tier = 1 },
+  ] }

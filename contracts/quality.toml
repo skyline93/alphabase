@@ -1,0 +1,167 @@
+# =============================================================================
+# Dataset contracts -- quality and governance
+# =============================================================================
+# This is the block with the largest gaps: several red-flag items (audit
+# opinion, auditor changes, related-party amounts, penalty amounts) have no
+# structured field upstream. What can be captured is the **event stream**
+# (announcements, litigation, guarantees, pledges), and the judgement is left
+# to the consumer.
+# =============================================================================
+
+[[dataset]]
+id = "quality.announcement"
+version = "1.0.0"
+description = "Information disclosure announcement event stream (title + category + date): the raw source of red-flag events"
+grain = ["market", "symbol", "announce_date", "announcement_category", "announcement_seq"]
+primary_key = ["market", "symbol", "announce_date", "announcement_category", "announcement_seq"]
+market_scope = ["CN"]
+refresh = "daily"
+restatable = false
+notes = """
+Only **titles and categories** are stored, the body text is not parsed → no
+amounts, no opinion types.
+The benefit of this approach:
+  1. What is obtained is a raw fact ("the company published the 《XX Audit
+     Report》"), and the judgement is left to the derived layer
+  2. Body-parsing rules change (swapping a regular expression = recomputing the
+     whole table), whereas titles do not change
+category uses CNINFO's 27 categories verbatim -- of these, "clarification and
+apology / risk warning / special treatment and delisting / supplementary
+correction" are red-flag categories in themselves and are more stable than
+custom keywords.
+"""
+
+  [[dataset.field]]
+  name = "announcement_category"
+  providers = { CN = [
+    { adapter = "cn.cninfo_announcement", source_field = "category", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "announcement_title"
+  providers = { CN = [
+    { adapter = "cn.cninfo_announcement", source_field = "公告标题", tier = 1 },
+  ] }
+
+# ---------------------------------------------------------------- Governance events
+[[dataset]]
+id = "quality.event"
+version = "1.0.0"
+description = "Governance and compliance events (litigation / guarantees / pledges / insider trading / lock-up releases): a structured event stream"
+grain = ["market", "symbol", "event_date", "event_type", "event_seq"]
+primary_key = ["market", "symbol", "event_date", "event_type", "event_seq"]
+market_scope = ["CN"]
+refresh = "daily"
+restatable = false
+notes = """
+event_type ∈ {lawsuit, guarantee, pledge, insider_trade, restricted_release}
+Each event type has a different field set → they are unified into a wide table
+of "event + several optional numeric columns", with the columns that do not
+apply left empty and registered with missing_reason(NOT_APPLICABLE).
+"""
+
+  [[dataset.field]]
+  name = "guarantee_amount"
+  providers = { CN = [
+    { adapter = "cn.cninfo_guarantee", source_field = "担保金额", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "pledge_ratio"
+  applicable_markets = ["CN"]     # share pledges are specific to the A-share regime
+  providers = { CN = [
+    { adapter = "cn.em_pledge_detail", source_field = "占总股本比例", tier = 1 },
+    { adapter = "cn.cninfo_pledge_event", source_field = "质押比例", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "restricted_release_shares"
+  applicable_markets = ["CN"]
+  providers = { CN = [
+    { adapter = "cn.em_restricted_release", source_field = "解禁数量", tier = 1 },
+    { adapter = "cn.sina_restricted_release", source_field = "解禁数量", tier = 2 },
+  ] }
+
+# ---------------------------------------------------------------- Company profile (static)
+[[dataset]]
+id = "quality.profile"
+version = "1.0.0"
+description = "The **static** part of the company profile: incorporation / listing date, registered capital. Former names and the actual controller are stored as separate snapshots"
+grain = ["market", "symbol", "as_of"]
+primary_key = ["market", "symbol", "as_of"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "annual"
+restatable = false
+notes = """
+⚠ Only fields that **never change** belong in this table.
+Fields that do change (industry, main business, company profile, actual
+controller, ST status) → belong to the "current state" and are stored as
+snapshots with restatable=true; otherwise treating "today's industry" as "a
+historical fact" is a textbook case of caliber contamination.
+
+The listing date is the starting point of the life-cycle stage classification
+and is mandatory.
+"""
+
+  [[dataset.field]]
+  name = "listing_date"
+  providers = { CN = [
+    { adapter = "cn.cninfo_ipo", source_field = "上市日期", tier = 1 },
+    { adapter = "cn.cninfo_profile", source_field = "上市日期", tier = 2 },
+    { adapter = "cn.sina_div_summary", source_field = "上市日期", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "founded_date"
+  providers = { CN = [
+    { adapter = "cn.cninfo_profile", source_field = "成立日期", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "registered_capital"
+  providers = { CN = [
+    { adapter = "cn.cninfo_profile", source_field = "注册资金", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "actual_controller"
+  providers = { CN = [
+    { adapter = "cn.cninfo_hold_control", source_field = "实际控制人名称", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "st_flag"
+  providers = { CN = [
+    { adapter = "cn.em_st_list", source_field = "ST标记", tier = 1 },
+  ] }
+
+# ---------------------------------------------------------------- ESG
+[[dataset]]
+id = "quality.esg"
+version = "1.0.0"
+description = "ESG rating snapshot (Huazheng / MSCI / Refinitiv / SynTao)"
+grain = ["market", "symbol", "agency", "rating_date"]
+primary_key = ["market", "symbol", "agency", "rating_date"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "monthly"
+restatable = false
+notes = """
+⚠ The scores of the four agencies use **completely different calibers** and
+cannot be compared across agencies → agency must be part of the primary key.
+⚠ The source only offers the "latest rating + rating date" and has **no
+historical score series** → only snapshots can be stored.
+"""
+
+  [[dataset.field]]
+  name = "esg_score"
+  providers = { CN = [
+    { adapter = "cn.sina_esg", source_field = "ESG评分", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "esg_agency"
+  providers = { CN = [
+    { adapter = "cn.sina_esg", source_field = "评级机构", tier = 1 },
+  ] }

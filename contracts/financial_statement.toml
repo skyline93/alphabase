@@ -1,0 +1,158 @@
+# =============================================================================
+# Dataset contracts -- financial statements (line items)
+# =============================================================================
+# All line items of the three statements, in long form (line item x fiscal
+# year). Line-item names follow the source's own wording and are therefore
+# not globally enumerated: the adapter maps the known aliases onto canonical
+# items and keeps unknown items as they are, with the original name retained.
+# =============================================================================
+
+[[dataset]]
+id = "financial.statement"
+version = "1.0.0"
+description = "All line items of the three financial statements (long table): the only source for goodwill / interest-bearing debt / restricted funds / minority interest / capex"
+grain = ["market", "symbol", "fiscal_year", "statement", "item"]
+primary_key = ["market", "symbol", "fiscal_year", "statement", "item"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "annual"
+restatable = true
+notes = """
+statement ∈ {balance_sheet, income_statement, cash_flow}
+item      = the line item name of the statement (Chinese, the source's standard line item)
+Long-table design: under one (instrument, year, statement) there are N line-item
+rows -- line item names are fine-tuned with the source's caliber, therefore
+**line item names are not globally enumerated**; only a "known alias → canonical
+item" mapping is maintained (inside the adapter).
+Unknown line items are ingested as well (the raw name is kept in item_raw), so
+that they can be traced back later.
+"""
+
+  [[dataset.field]]
+  name = "total_assets"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "资产-总资产", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "资产总计", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "total_liabilities"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "负债-总负债", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "负债合计", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "total_equity"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "股东权益合计", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "股东权益(或所有者权益)合计", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "monetary_funds"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "资产-货币资金", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "货币资金", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "accounts_receivable"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "资产-应收账款", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "应收账款", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "inventory"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "资产-存货", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "存货", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "goodwill"
+  providers = { CN = [
+    { adapter = "cn.em_goodwill", source_field = "商誉", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "商誉", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "fixed_assets"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_balance", source_field = "固定资产", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "construction_in_progress"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_balance", source_field = "在建工程", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "intangible_assets"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_balance", source_field = "无形资产", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "short_term_borrowings"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_balance", source_field = "短期借款", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "long_term_borrowings"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_balance", source_field = "长期借款", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "bonds_payable"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_balance", source_field = "应付债券", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "accounts_payable"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "负债-应付账款", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "应付账款", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "advance_receivables"
+  providers = { CN = [
+    { adapter = "cn.em_zcfz", source_field = "负债-预收账款", tier = 1 },
+    { adapter = "cn.em_fin_stmt_balance", source_field = "预收款项", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "minority_equity"
+  providers = { CN = [
+    { adapter = "cn.em_fin_stmt_balance", source_field = "少数股东权益", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "total_shares"
+  providers = { CN = [
+    { adapter = "cn.em_share_change", source_field = "总股本", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "ocf"
+  providers = { CN = [
+    { adapter = "cn.em_xjll", source_field = "经营性现金流-现金流量净额", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "icf"
+  providers = { CN = [
+    { adapter = "cn.em_xjll", source_field = "投资性现金流-现金流量净额", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "fcf_financing"
+  providers = { CN = [
+    { adapter = "cn.em_xjll", source_field = "融资性现金流-现金流量净额", tier = 1 },
+  ] }

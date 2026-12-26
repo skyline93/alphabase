@@ -1,0 +1,163 @@
+# =============================================================================
+# Global field registry -- balance
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "total_assets"
+cn = "资产总计"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Total assets (资产总计) in the consolidated balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "total_liabilities"
+cn = "负债合计"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Total liabilities (负债合计) in the consolidated balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "total_equity"
+cn = "股东权益合计"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Total shareholders' equity (股东权益合计) in the consolidated balance sheet, including minority interest (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "parent_equity"
+cn = "归属于母公司股东权益"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "The portion of total shareholders' equity attributable to shareholders of the parent company (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "monetary_funds"
+cn = "货币资金"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the monetary funds (货币资金) line in the balance sheet (period end, includes the restricted portion)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "restricted_cash"
+cn = "受限货币资金"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "The restricted portion of monetary funds (margin deposits, pledges, etc.)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "accounts_receivable"
+cn = "应收账款"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the accounts receivable (应收账款) line in the balance sheet (period end, before deducting the bad debt provision)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "inventory"
+cn = "存货"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the inventory (存货) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "goodwill"
+cn = "商誉"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the goodwill (商誉) line in the balance sheet (period end, before impairment)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "fixed_assets"
+cn = "固定资产"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the fixed assets (固定资产) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "construction_in_progress"
+cn = "在建工程"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the construction in progress (在建工程) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "intangible_assets"
+cn = "无形资产"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the intangible assets (无形资产) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "short_term_borrowings"
+cn = "短期借款"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the short-term borrowings (短期借款) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "long_term_borrowings"
+cn = "长期借款"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the long-term borrowings (长期借款) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "bonds_payable"
+cn = "应付债券"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the bonds payable (应付债券) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "accounts_payable"
+cn = "应付账款"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the accounts payable (应付账款) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "advance_receivables"
+cn = "预收款项/合同负债"
+type = "float"
+unit = "CNY"
+category = "balance"
+caliber = "Balance of the advances from customers / contract liabilities (预收款项/合同负债) line in the balance sheet (period end)"
+applicable_markets = ["CN", "HK", "US"]

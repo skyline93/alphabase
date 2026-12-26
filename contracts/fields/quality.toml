@@ -1,0 +1,66 @@
+# =============================================================================
+# Global field registry -- quality
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "guarantee_amount"
+cn = "对外担保金额"
+type = "float"
+unit = "CNY"
+category = "quality"
+caliber = "Aggregate balance of external guarantees outstanding at the end of the reporting period"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "esg_score"
+cn = "ESG 评分"
+type = "float"
+unit = "score"
+category = "quality"
+caliber = "Composite ESG score issued by the designated rating agency (the basis varies by agency and must be read together with esg_agency)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "esg_agency"
+cn = "ESG 评级机构"
+type = "str"
+unit = "none"
+category = "quality"
+caliber = "Source agency of the ESG score (Huazheng (华证) / MSCI / Refinitiv (路孚特) / SynTao (秩鼎))"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "st_flag"
+cn = "风险警示标记"
+type = "str"
+unit = "none"
+category = "quality"
+caliber = "Whether the stock was under risk warning (风险警示, ST/*ST) on that day — a status set, snapshotted daily"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "announcement_category"
+cn = "公告分类"
+type = "str"
+unit = "none"
+category = "quality"
+caliber = "Classification dimension of the CNINFO (巨潮) announcement (annual report / clarification and apology / risk warning / special treatment and delisting / supplementary correction …)"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "announcement_title"
+cn = "公告标题"
+type = "str"
+unit = "none"
+category = "quality"
+caliber = "Verbatim title of the CNINFO (巨潮) information disclosure announcement"
+applicable_markets = ["CN"]
+
+# ---------------------------------------------------------------- Unit economics (primarily manual entry)

@@ -1,0 +1,63 @@
+# =============================================================================
+# Missing-value reason codes (missing.toml)
+# =============================================================================
+# A missing value is never silently filled in. It is stored as NULL and
+# recorded in the missing_reason table with one of the codes below, so that
+# "we do not have this" and "this does not exist here" stay distinguishable.
+#
+# The distinction that matters:
+#   NOT_APPLICABLE    -- the concept does not exist in this market or for this
+#                        kind of company. NOT a data gap.
+#   SOURCE_UNAVAILABLE-- the value should exist but every provider failed.
+#                        A real gap, and it triggers an alert.
+# Conflating the two makes any completeness metric meaningless.
+# =============================================================================
+
+[[reason]]
+code = "NOT_DISCLOSED"
+label = "Not disclosed by the issuer"
+description = "The company did not disclose this item for this period, or the source table has no row for it"
+counts_as_gap = true          # counts towards the data-gap metric
+alert = false
+expected_ratio = 0.05         # the share of such gaps that is normal
+detail_example = "the 2025Q3 report period has no disclosed net profit excluding non-recurring items"
+
+[[reason]]
+code = "NOT_APPLICABLE"
+label = "Not applicable"
+description = "The field has no counterpart in this market or for this kind of company (for example: no audit-opinion concept in a market that does not publish one; no inventory turnover for a bank)"
+counts_as_gap = false
+alert = false
+detail_example = "the market scope of this dataset does not include the concept"
+
+[[reason]]
+code = "SOURCE_UNAVAILABLE"
+label = "Source unavailable"
+description = "Every provider of this field failed (rate limited, circuit open, endpoint gone, column missing)"
+counts_as_gap = true
+alert = true
+detail_example = "both the primary and the fallback adapter returned a rate-limit error"
+
+[[reason]]
+code = "PARSE_FAILED"
+label = "Parsing failed"
+description = "The source returned content but it could not be normalised -- usually because the upstream shape changed"
+counts_as_gap = true
+alert = true
+detail_example = "expected column TOTALOPERATEREVE is missing; actual columns: SECURITY_CODE, REPORT_DATE, ..."
+
+[[reason]]
+code = "STALE"
+label = "Stale"
+description = "The row exists but is past its freshness horizon (for example: the latest reporting period is more than 120 days old, or quotes have not been updated for more than 5 trading days)"
+counts_as_gap = true
+alert = true
+detail_example = "the latest reporting period is still 20250630"
+
+[[reason]]
+code = "POLICY_EXCLUDED"
+label = "Excluded by policy"
+description = "The source does provide the value, but the project deliberately does not use it (for example: forward-adjusted prices are not used for percentile calculations, and the rolling quarter-on-quarter columns are never stored)"
+counts_as_gap = false
+alert = false
+detail_example = "forward-adjusted prices are excluded from percentile calculations"

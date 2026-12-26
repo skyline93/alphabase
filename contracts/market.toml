@@ -1,0 +1,239 @@
+# =============================================================================
+# Dataset contracts -- market data
+# =============================================================================
+# This is the part of the contract that needs the most care:
+#   quote      -- daily bars; historical rows are never rewritten
+#   valuation  -- PE/PB are **rolling**: a restatement of past earnings
+#                 rewrites the historical rows, so a percentile must be
+#                 recomputed from unadjusted prices and reported earnings
+#                 rather than read off the stored ratio rows
+# =============================================================================
+
+[[dataset]]
+id = "market.quote"
+version = "1.0.0"
+description = "Daily quote snapshot: unadjusted close price / change rate / volume and turnover / total market cap"
+grain = ["market", "symbol", "trade_date"]
+primary_key = ["market", "symbol", "trade_date"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "daily"
+restatable = false
+notes = """
+close_price is the **unadjusted** price (not adjusted for ex-rights/ex-dividend).
+The unadjusted price is the only historical fact that can be recomputed -- every
+percentile (PE/PB/dividend yield) uses it as the denominator base.
+The forward-adjusted price (前复权) is rewritten wholesale on every ex-rights
+event, so it **must not be used for percentile computation**.
+"""
+
+  [[dataset.field]]
+  name = "close_price"
+  providers = { CN = [
+    { adapter = "cn.em_hist", source_field = "收盘", tier = 1 },
+    { adapter = "cn.em_val_market", source_field = "收盘价", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "change_rate"
+  providers = { CN = [
+    { adapter = "cn.em_hist", source_field = "涨跌幅", tier = 1 },
+    { adapter = "cn.em_val_market", source_field = "涨跌幅", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "volume"
+  providers = { CN = [
+    { adapter = "cn.em_hist", source_field = "成交量", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "amount"
+  providers = { CN = [
+    { adapter = "cn.em_hist", source_field = "成交额", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "total_market_cap"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "总市值", tier = 1 },
+    { adapter = "cn.em_quote_batch", source_field = "f20", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "float_market_cap"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "流通市值", tier = 1 },
+    { adapter = "cn.em_quote_batch", source_field = "f21", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "latest_price"
+  providers = { CN = [
+    { adapter = "cn.em_quote_batch", source_field = "f2", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "turnover_rate"
+  providers = { CN = [
+    { adapter = "cn.em_quote_batch", source_field = "f8", tier = 1 },
+  ] }
+
+# ---------------------------------------------------------------- Valuation series (tier C: rewritable)
+[[dataset]]
+id = "market.valuation"
+version = "1.0.0"
+description = "Daily valuation series: PE (TTM / static / dynamic) / PB / PS / PCF / dividend yield. **Historical rows are recalculated retroactively**"
+grain = ["market", "symbol", "trade_date"]
+primary_key = ["market", "symbol", "trade_date"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "daily"
+restatable = true              # ★ the source uses a rolling caliber; an EPS restatement → historical PE rows change
+requires_as_of = true          # ★ the fetch timestamp must be recorded, so that one can tell whether a historical value has already been recalculated
+notes = """
+⚠ The meaning of **restatable = true**:
+   The PE(TTM) stored for 2026-01-05 is "the value computed today", not "the value
+   as of 2026-01-05". When the company issued a correction announcement in
+   2026-03 restating its 2025 EPS → the PE of the 2026-01-05 row changed.
+
+   Therefore:
+   1. This table **must not be used for retrospective judgement** ("did it look
+      expensive back then")
+   2. The 5-year PE/PB percentiles **must be computed by hand** (see
+      pe_ttm_percentile_5y / pb_percentile_5y)
+   3. For point-in-time research, keep raw_payload and replay it by as_of
+"""
+
+  [[dataset.field]]
+  name = "pe_ttm"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "PE(TTM)", tier = 1 },
+    { adapter = "cn.em_value_detail", source_field = "PE(TTM)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "pe_static"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "PE(静)", tier = 1 },
+    { adapter = "cn.em_value_detail", source_field = "PE(静)", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "pe_dynamic"
+  providers = { CN = [
+    { adapter = "cn.em_quote_batch", source_field = "f9", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "pb"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "市净率", tier = 1 },
+    { adapter = "cn.em_quote_batch", source_field = "f23", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "ps_ttm"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "市销率", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "pcf_ttm"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "市现率", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "dividend_yield"
+  providers = { CN = [
+    { adapter = "cn.em_fhps", source_field = "现金分红-股息率", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "total_shares"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "总股本", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "float_shares"
+  providers = { CN = [
+    { adapter = "cn.em_val_market", source_field = "流通股本", tier = 1 },
+  ] }
+
+# ---------------------------------------------------------------- Number of shareholders
+[[dataset]]
+id = "market.holder"
+version = "1.0.0"
+description = "Number of shareholders and holding concentration (snapshot per reporting period)"
+grain = ["market", "symbol", "report_period"]
+primary_key = ["market", "symbol", "report_period"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "quarterly"
+restatable = false
+notes = "The disclosure frequency is quarter end (0331/0630/0930/1231). Once disclosed, the number of shareholders is never rewritten, but **the market cap / price columns of the same table are quote-derived** and do not belong to this table."
+
+  [[dataset.field]]
+  name = "holder_count"
+  providers = { CN = [
+    { adapter = "cn.em_gdhs_detail", source_field = "股东户数-本次", tier = 1 },
+    { adapter = "cn.cninfo_hold_num", source_field = "本期股东人数", tier = 2 },
+    { adapter = "cn.em_gdhs", source_field = "股东户数-本次", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "holder_count_change_pct"
+  providers = { CN = [
+    { adapter = "cn.em_gdhs_detail", source_field = "股东户数-增减比例", tier = 1 },
+    { adapter = "cn.cninfo_hold_num", source_field = "股东人数增幅", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "holder_avg_shares"
+  providers = { CN = [
+    { adapter = "cn.cninfo_hold_num", source_field = "本期人均持股数量", tier = 1 },
+    { adapter = "cn.em_gdhs_detail", source_field = "户均持股数量", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "top10_holder_ratio"
+  providers = { CN = [
+    { adapter = "cn.em_gdfx_top10", source_field = "占总股本持股比例", tier = 2 },
+  ] }
+
+# ---------------------------------------------------------------- Institutional holdings
+[[dataset]]
+id = "market.institution"
+version = "1.0.0"
+description = "Institutional holding ratio (per reporting period)"
+grain = ["market", "symbol", "report_period"]
+primary_key = ["market", "symbol", "report_period"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "quarterly"
+restatable = false
+notes = """
+The institutional caliber is one of three, degraded by availability:
+  fund holding as a share of the free float (Sina, 1 request per stock, full
+  history, cheapest)
+  → aggregate institutional shareholding among the top ten tradable shareholders
+    (East Money, includes the type of shareholder)
+  → computed by hand from the market-wide top-ten shareholder detail
+**Calibers must not be mixed**; every row must record field_sources so that the
+caliber actually used can be traced back.
+"""
+
+  [[dataset.field]]
+  name = "fund_holding_float_ratio"
+  providers = { CN = [
+    { adapter = "cn.sina_fund_holder", source_field = "占流通股比例", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "pledge_ratio"
+  providers = { CN = [
+    { adapter = "cn.cninfo_pledge_ratio", source_field = "质押比例(%)", tier = 1 },
+    { adapter = "cn.em_pledge_ratio", source_field = "质押比例", tier = 2 },
+  ] }

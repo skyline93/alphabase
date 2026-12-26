@@ -1,0 +1,30 @@
+# =============================================================================
+# Global field registry -- capital
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "total_shares"
+cn = "总股本"
+type = "float"
+unit = "count"
+category = "capital"
+caliber = "Total share capital at period end (shares)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "float_shares"
+cn = "流通股本"
+type = "float"
+unit = "count"
+category = "capital"
+caliber = "Free-float (unrestricted and tradable) share capital at period end (shares)"
+applicable_markets = ["CN", "HK", "US"]
+
+# ---------------------------------------------------------------- Financial - Cash flow statement

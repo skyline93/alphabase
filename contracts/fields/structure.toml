@@ -1,0 +1,102 @@
+# =============================================================================
+# Global field registry -- structure
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "industry_sw_l1"
+cn = "申万一级行业"
+type = "str"
+unit = "none"
+category = "structure"
+caliber = "Shenwan (申万) industry classification, level 1 (2021 classification standard)"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "industry_sw_l2"
+cn = "申万二级行业"
+type = "str"
+unit = "none"
+category = "structure"
+caliber = "Shenwan (申万) industry classification, level 2 (2021 classification standard)"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "industry_sw_l3"
+cn = "申万三级行业"
+type = "str"
+unit = "none"
+category = "structure"
+caliber = "Shenwan (申万) industry classification, level 3 (2021 classification standard)"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "industry_em"
+cn = "东方财富行业"
+type = "str"
+unit = "none"
+category = "structure"
+caliber = "East Money (东方财富) proprietary industry sector name"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "industry_cninfo"
+cn = "巨潮行业分类"
+type = "str"
+unit = "none"
+category = "structure"
+caliber = "Industry name under the CNINFO (巨潮资讯) industry classification standard"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "industry_effective_date"
+cn = "行业归属生效日期"
+type = "date"
+unit = "none"
+category = "structure"
+caliber = "The date from which the industry assignment counts (Shenwan classification history)"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "segment_revenue"
+cn = "分部收入"
+type = "float"
+unit = "CNY"
+category = "structure"
+caliber = "Revenue of the main business broken down by segment (by product / region / industry)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "segment_revenue_ratio"
+cn = "分部收入占比"
+type = "percent"
+unit = "percent"
+category = "structure"
+caliber = "Revenue of that segment / total main-business revenue × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "segment_gross_margin"
+cn = "分部毛利率"
+type = "percent"
+unit = "percent"
+category = "structure"
+caliber = "Gross profit of that segment / revenue of that segment × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "segment_category"
+cn = "分类类型"
+type = "str"
+unit = "none"
+category = "structure"
+caliber = "Classification dimension of the main-business breakdown: by industry / by product / by region"
+applicable_markets = ["CN", "HK", "US"]
+
+# ---------------------------------------------------------------- Expectations

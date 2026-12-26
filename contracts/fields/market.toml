@@ -1,0 +1,145 @@
+# =============================================================================
+# Global field registry -- market
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "close_price"
+cn = "收盘价"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "market"
+caliber = "Closing price of the day, unadjusted (not adjusted for ex-rights/ex-dividend (除权除息))"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "latest_price"
+cn = "最新价"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "market"
+caliber = "Latest traded price at the moment of the fetch"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "change_rate"
+cn = "涨跌幅"
+type = "percent"
+unit = "percent"
+category = "market"
+caliber = "Change rate relative to the closing price of the previous trading day (%)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "total_market_cap"
+cn = "总市值"
+type = "float"
+unit = "CNY"
+category = "market"
+caliber = "Closing price × total share capital (period-end share capital basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "float_market_cap"
+cn = "流通市值"
+type = "float"
+unit = "CNY"
+category = "market"
+caliber = "Closing price × free-float share capital"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "pe_ttm"
+cn = "市盈率(TTM)"
+type = "float"
+unit = "ratio"
+category = "market"
+caliber = "Total market cap / net profit attributable to the parent company over the trailing 12 months. **Historical rows are recalculated retroactively by subsequent financial reports** → percentiles must be computed from unadjusted prices"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "pe_static"
+cn = "市盈率(静)"
+type = "float"
+unit = "ratio"
+category = "market"
+caliber = "Total market cap / net profit attributable to the parent company for the last complete fiscal year. **Historical rows are recalculated retroactively by subsequent annual reports**"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "pe_dynamic"
+cn = "市盈率(动态)"
+type = "float"
+unit = "ratio"
+category = "market"
+caliber = "Total market cap / forecast net profit (source-side basis, usually the most recent period annualized)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "pb"
+cn = "市净率"
+type = "float"
+unit = "ratio"
+category = "market"
+caliber = "Total market cap / equity attributable to the parent company (latest reporting period)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "ps_ttm"
+cn = "市销率(TTM)"
+type = "float"
+unit = "ratio"
+category = "market"
+caliber = "Total market cap / operating revenue over the trailing 12 months"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "pcf_ttm"
+cn = "市现率(TTM)"
+type = "float"
+unit = "ratio"
+category = "market"
+caliber = "Total market cap / net cash flow from operating activities over the trailing 12 months"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "dividend_yield"
+cn = "股息率"
+type = "percent"
+unit = "percent"
+category = "market"
+caliber = "Cash dividend per share actually paid over the last 12 months / closing price of the day × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "turnover_rate"
+cn = "换手率"
+type = "percent"
+unit = "percent"
+category = "market"
+caliber = "Trading volume of the day / free-float share capital × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "volume"
+cn = "成交量"
+type = "float"
+unit = "count"
+category = "market"
+caliber = "Number of shares traded on the day"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "amount"
+cn = "成交额"
+type = "float"
+unit = "CNY"
+category = "market"
+caliber = "Turnover value of the day"
+applicable_markets = ["CN", "HK", "US"]

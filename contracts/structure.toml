@@ -1,0 +1,121 @@
+# =============================================================================
+# Dataset contracts -- structure and classification
+# =============================================================================
+# Industry classification is a **slowly changing fact**: it is stored with the
+# date it took effect, so that "did this company change industry" and
+# "what was the industry as of that quarter" can both be answered.
+# =============================================================================
+
+[[dataset]]
+id = "structure.industry"
+version = "1.0.0"
+description = "Stock → industry assignment (historical records keyed by effective date)"
+grain = ["market", "symbol", "classification", "effective_date"]
+primary_key = ["market", "symbol", "classification", "effective_date"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "annual"
+restatable = false
+notes = """
+classification ∈ {sw, em, cninfo} -- assignments under different classification
+standards **coexist** and are not merged.
+Storing several classifications side by side in one table avoids
+"changing the classification standard = rewriting the whole table".
+
+The purpose of the effective date:
+  * to decide "has this stock ever changed industry" (drift of growth stocks is
+    a red flag)
+  * point-in-time research (compute CR3 with the industry effective at the time,
+    not with today's)
+The Shenwan classification is adjusted once a year; the other classifications
+may stay unchanged for longer.
+"""
+
+  [[dataset.field]]
+  name = "industry_sw_l1"
+  providers = { CN = [
+    { adapter = "cn.sw_classify", source_field = "申万一级行业名称", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "industry_sw_l2"
+  providers = { CN = [
+    { adapter = "cn.sw_classify", source_field = "申万二级行业名称", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "industry_sw_l3"
+  providers = { CN = [
+    { adapter = "cn.sw_classify", source_field = "申万三级行业名称", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "industry_em"
+  providers = { CN = [
+    { adapter = "cn.em_yjbb", source_field = "所处行业", tier = 1 },
+    { adapter = "cn.em_quote_batch", source_field = "f100", tier = 2 },
+    { adapter = "cn.em_pledge_ratio", source_field = "所属行业", tier = 3 },
+  ] }
+
+  [[dataset.field]]
+  name = "industry_cninfo"
+  providers = { CN = [
+    { adapter = "cn.cninfo_industry_change", source_field = "行业次类", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "industry_effective_date"
+  providers = { CN = [
+    { adapter = "cn.sw_classify", source_field = "计入日期", tier = 1 },
+    { adapter = "cn.cninfo_industry_change", source_field = "变更日期", tier = 2 },
+  ] }
+
+# ---------------------------------------------------------------- Main business breakdown
+[[dataset]]
+id = "structure.business"
+version = "1.0.0"
+description = "Main business breakdown (segment revenue / share / gross margin): three classifications -- by product, by region and by industry"
+grain = ["market", "symbol", "report_period", "category", "segment"]
+primary_key = ["market", "symbol", "report_period", "category", "segment"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "quarterly"
+restatable = true
+notes = """
+category ∈ {product, region, industry} (the source's "classification type": by
+industry / by product / by region).
+segment = the segment name (verbatim from the source, **not enumerated** -- the
+naming of segments differs far too much between companies).
+Renaming a segment breaks the same segment across periods → derived quantities
+(e.g. "share of the largest business") must be aligned per period; never assume
+that the names are stable.
+
+This is the only part of the "unit economics block" that can be obtained
+automatically: segment revenue and share ≠ store count / penetration rate, but
+they do support structural judgements such as "multi-business company vs
+single-business company" and "share of overseas revenue".
+"""
+
+  [[dataset.field]]
+  name = "segment_category"
+  providers = { CN = [
+    { adapter = "cn.em_zygc", source_field = "分类类型", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "segment_revenue"
+  providers = { CN = [
+    { adapter = "cn.em_zygc", source_field = "主营收入", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "segment_revenue_ratio"
+  providers = { CN = [
+    { adapter = "cn.em_zygc", source_field = "收入比例", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "segment_gross_margin"
+  providers = { CN = [
+    { adapter = "cn.em_zygc", source_field = "毛利率", tier = 1 },
+  ] }

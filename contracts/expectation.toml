@@ -1,0 +1,127 @@
+# =============================================================================
+# Dataset contracts -- expectations
+# =============================================================================
+# Everything in this file is a **forecast**. Forecasts change with every
+# research update, so every row carries an as-of stamp and must never be
+# mixed with reported figures.
+# =============================================================================
+
+[[dataset]]
+id = "expectation.forecast"
+version = "1.0.0"
+description = "Sell-side consensus snapshot: forecast EPS for the next 4 years, number of research reports, distribution of institutional ratings"
+grain = ["market", "symbol", "as_of"]
+primary_key = ["market", "symbol", "as_of"]
+market_scope = ["CN"]
+planned_markets = ["HK", "US"]
+refresh = "daily"
+restatable = true            # ★ the values of the same as_of change as research reports are updated (the source uses a rolling window)
+requires_as_of = true
+notes = """
+as_of = the fetch date (YYYYMMDD).
+The forecast years YEAR1..YEAR4 are determined by the source's forecast-year
+sequence and **roll over across years** (fetched in 2026-12, YEAR1 = 2026;
+fetched in 2027-01, YEAR1 = 2027) → the table must therefore record
+forecast_years (see below), otherwise a cross-year comparison would misalign
+different years.
+
+The rating distribution is a "last 6 months" rolling window → the values of the
+same as_of may differ when fetched again the next day.
+"""
+
+  [[dataset.field]]
+  name = "eps_forecast_y1"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "预测每股收益(YEAR1)", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "eps_forecast_y2"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "预测每股收益(YEAR2)", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "eps_forecast_y3"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "预测每股收益(YEAR3)", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "eps_forecast_y4"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "预测每股收益(YEAR4)", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "research_count"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "研报数", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "rating_buy_count"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "机构投资评级(近六个月)-买入", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "rating_add_count"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "机构投资评级(近六个月)-增持", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "rating_neutral_count"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "机构投资评级(近六个月)-中性", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "rating_reduce_count"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "机构投资评级(近六个月)-减持", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "rating_sell_count"
+  providers = { CN = [
+    { adapter = "cn.em_profit_forecast", source_field = "机构投资评级(近六个月)-卖出", tier = 1 },
+  ] }
+
+# ---------------------------------------------------------------- Earnings guidance detail
+[[dataset]]
+id = "expectation.guidance"
+version = "1.0.0"
+description = "Earnings guidance / preliminary results: catalyst events (the turning point of a quarter)"
+grain = ["market", "symbol", "report_period"]
+primary_key = ["market", "symbol", "report_period"]
+market_scope = ["CN"]
+refresh = "quarterly"
+restatable = true
+notes = """
+Earnings guidance can be **corrected / withdrawn** → the same report_period is
+overwritten several times, so as_of must be kept.
+Preliminary results (业绩快报) differ in caliber from the formal financial
+report → on conflict the formal report wins, and the preliminary result is only
+a reference for the timing of the catalyst.
+"""
+
+  [[dataset.field]]
+  name = "guidance_type"
+  providers = { CN = [
+    { adapter = "cn.em_yjyg", source_field = "预告类型", tier = 1 },
+    { adapter = "cn.em_yjkb", source_field = "公告日期", tier = 2 },
+  ] }
+
+  [[dataset.field]]
+  name = "guidance_change_pct"
+  providers = { CN = [
+    { adapter = "cn.em_yjyg", source_field = "业绩变动幅度", tier = 1 },
+  ] }
+
+  [[dataset.field]]
+  name = "guidance_reason"
+  providers = { CN = [
+    { adapter = "cn.em_yjyg", source_field = "业绩变动原因", tier = 1 },
+  ] }

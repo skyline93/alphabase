@@ -1,0 +1,137 @@
+# =============================================================================
+# Open caliber questions (_review.toml)
+# =============================================================================
+# These are measurement-basis decisions, not engineering questions. The contract
+# already encodes a default for each of them so that the pipeline can run, but
+# a default is not the same as a decision.
+#
+# status:
+#   open      -- awaiting a decision
+#   confirmed -- decided (kept in the file so the history stays visible)
+#   rejected  -- decided against (kept so it is not re-litigated later)
+#
+# Changing a status here does not change any value. To change a caliber, edit
+# the `caliber` of the field in contracts/fields/<category>.toml and bump the
+# dataset version.
+# =============================================================================
+
+[[item]]
+id = "REV-01"
+dataset = "financial.quarterly"
+field = "revenue"
+question = """
+For A-shares, operating revenue (营业收入) and total operating revenue (营业总收入)
+are different: the latter includes other operating income such as interest and
+fee income, which matters a lot for banks, insurers and brokers. The contract
+uses total operating revenue, because that is what the primary source reports
+consistently for every company. The alternative is to store the narrower
+operating revenue, which is more comparable for industrials but not available
+for every company. Which one should the fact table carry?
+"""
+default = "total operating revenue (includes other operating income)"
+status = "open"
+
+[[item]]
+id = "REV-02"
+dataset = "financial.quarterly"
+field = "net_profit_deducted"
+question = """
+Net profit excluding non-recurring items has exactly one confirmed source for
+A-shares (the F10 main-indicator table). The fallback (a different vendor's
+financial-indicator table) reports the same concept under its own name. The
+two are assumed to be equivalent -- both cumulative, both attributable to the
+parent -- but that has never been checked against the same company and period.
+If they are not equivalent, the fallback is a degraded substitute and the
+caliber has to say so.
+"""
+default = "primary source first, fallback assumed equivalent until verified"
+status = "open"
+
+[[item]]
+id = "REV-03"
+dataset = "financial.quarterly"
+field = "roe_weighted"
+question = """
+The market-wide earnings-report table has a "return on equity" column whose
+measurement basis (weighted average vs. simple average) is not documented by
+the source. The contract assumes it matches the weighted figure published in
+the F10 table. A single side-by-side comparison over one reporting period will
+confirm or refute that; if they differ systematically, the market-wide source
+needs its own field.
+"""
+default = "assumed weighted average, to be verified against the F10 table"
+status = "open"
+
+[[item]]
+id = "REV-04"
+dataset = "financial.statement"
+field = "capex"
+question = """
+Capital expenditure appears in the cash flow statement as a negative number
+(cash outflow). The contract currently documents the source convention
+("negative = outflow") rather than normalising the sign, because normalising
+is a computation and the store keeps source values as they are. Consumers that
+want a positive figure subtract it themselves. Is documenting the convention
+enough, or should the sign be normalised at ingest time?
+"""
+default = "keep the source sign, document it in the caliber"
+status = "open"
+
+[[item]]
+id = "REV-05"
+dataset = "financial.quarterly"
+field = "opex_finance"
+question = """
+Finance costs in the source are net of interest income, so a negative value
+means the company earned more interest than it paid. The caliber documents
+this. A consumer that needs gross interest expense has to derive it from the
+debt balance and a rate, which is a computation and therefore not stored.
+"""
+default = "keep the source netting, document it in the caliber"
+status = "open"
+
+[[item]]
+id = "REV-06"
+dataset = "financial.quarterly"
+field = "announcement_date"
+question = """
+The reporting period and the announcement date are stored separately, and
+both are facts. The *delay* between them is a derived value (not stored, by
+project rule) but it is a meaningful signal: a company that reports months
+late is worth knowing about. The derived layer should expose it, and the
+question here is whether the delay should also be alerted on.
+"""
+default = "store both dates, expose the delay in the derived layer"
+status = "open"
+
+[[item]]
+id = "REV-07"
+dataset = "market.quote"
+field = "close_price"
+question = """
+The contract stores the *unadjusted* close price. Adjusted prices are
+recomputed for the entire history after every distribution event, so they are
+not stable facts; unadjusted prices are. Percentiles and valuation ratios are
+therefore computed from unadjusted prices, which means the consumer has to
+know which series it is using. Should the contract also state that adjusted
+series may be fetched separately for charting, where the visual result matters
+more than the stability?
+"""
+default = "unadjusted prices are the stored fact; adjusted series is a display concern"
+status = "open"
+
+[[item]]
+id = "REV-08"
+dataset = "market.valuation"
+field = "pe_ttm"
+question = """
+Valuation ratios are rolling: when a company restates its earnings, the
+historical ratio changes. The dataset is therefore flagged as restatable and
+requires an as-of stamp, and the contract says the ratio may not be used for
+retrospective judgements. Percentiles must be recomputed from unadjusted
+prices and reported earnings rather than read off this table. Is the
+as-of stamp enough to make this safe, or should the rolling ratios be
+excluded from the store entirely?
+"""
+default = "store with an as-of stamp, never use for retrospective judgements"
+status = "open"

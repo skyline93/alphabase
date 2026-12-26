@@ -1,0 +1,75 @@
+# =============================================================================
+# Global field registry -- holder
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "holder_count"
+cn = "股东户数"
+type = "int"
+unit = "count"
+category = "holder"
+caliber = "Number of registered ordinary shareholders at the end of the reporting period"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "holder_count_change_pct"
+cn = "股东户数变动幅度"
+type = "percent"
+unit = "percent"
+category = "holder"
+caliber = "Change in the number of shareholders of the current period relative to the previous period (%)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "holder_avg_shares"
+cn = "户均持股数量"
+type = "float"
+unit = "count"
+category = "holder"
+caliber = "Total share capital at period end / number of shareholders at period end"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "fund_holding_float_ratio"
+cn = "基金持股占流通股比例"
+type = "percent"
+unit = "percent"
+category = "holder"
+caliber = "Aggregate holdings of publicly offered funds (公募基金) / free-float share capital × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "pledge_ratio"
+cn = "质押比例"
+type = "percent"
+unit = "percent"
+category = "holder"
+caliber = "Number of pledged shares / total A-share capital (A股总股本) × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "top10_holder_ratio"
+cn = "十大股东合计持股比例"
+type = "percent"
+unit = "percent"
+category = "holder"
+caliber = "Aggregate shareholding of the top ten shareholders at the end of the reporting period / total share capital × 100"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "restricted_release_shares"
+cn = "限售解禁数量"
+type = "float"
+unit = "count"
+category = "holder"
+caliber = "Number of restricted shares (限售股) released on the specified unlock date (shares)"
+applicable_markets = ["CN", "HK", "US"]
+
+# ---------------------------------------------------------------- Dividends

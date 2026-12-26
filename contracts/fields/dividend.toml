@@ -1,0 +1,73 @@
+# =============================================================================
+# Global field registry -- dividend
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "dividend_per_share"
+cn = "每股派息(税前)"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "dividend"
+caliber = "Cash dividend per share of this distribution plan (pre-tax), per the implementation announcement"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "dividend_ratio_10"
+cn = "派息比例(每10股)"
+type = "float"
+unit = "CNY"
+category = "dividend"
+caliber = "Cash dividend paid per 10 shares (CNY, pre-tax)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "bonus_share_ratio"
+cn = "送股比例"
+type = "float"
+unit = "ratio"
+category = "dividend"
+caliber = "Number of bonus shares (送红股) granted per 10 shares"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "capitalized_ratio"
+cn = "转增比例"
+type = "float"
+unit = "ratio"
+category = "dividend"
+caliber = "Number of shares issued from capital reserve conversion (转增) per 10 shares"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "ex_dividend_date"
+cn = "除权除息日"
+type = "date"
+unit = "none"
+category = "dividend"
+caliber = "Ex-rights / ex-dividend date (除权除息日) of this distribution plan"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "record_date"
+cn = "股权登记日"
+type = "date"
+unit = "none"
+category = "dividend"
+caliber = "Record date (股权登记日) of this distribution plan"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "dividend_plan_progress"
+cn = "分红方案进度"
+type = "str"
+unit = "none"
+category = "dividend"
+caliber = "Implementation status of the distribution plan (draft / approved by the shareholders' meeting / implemented / not implemented)"
+applicable_markets = ["CN", "HK", "US"]

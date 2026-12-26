@@ -1,0 +1,129 @@
+# =============================================================================
+# Global field registry -- expectation
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "eps_forecast_y1"
+cn = "第 1 预测年度每股收益"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "expectation"
+caliber = "Sell-side consensus EPS for the 1st forecast year (median across research reports / source-side basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "eps_forecast_y2"
+cn = "第 2 预测年度每股收益"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "expectation"
+caliber = "Sell-side consensus EPS for the 2nd forecast year"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "eps_forecast_y3"
+cn = "第 3 预测年度每股收益"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "expectation"
+caliber = "Sell-side consensus EPS for the 3rd forecast year"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "eps_forecast_y4"
+cn = "第 4 预测年度每股收益"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "expectation"
+caliber = "Sell-side consensus EPS for the 4th forecast year"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "research_count"
+cn = "研报数量"
+type = "int"
+unit = "count"
+category = "expectation"
+caliber = "Number of research reports covering the stock within the statistics window"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "rating_buy_count"
+cn = "买入评级数"
+type = "int"
+unit = "count"
+category = "expectation"
+caliber = "Number of research reports rated Buy (买入) in the last 6 months"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "rating_add_count"
+cn = "增持评级数"
+type = "int"
+unit = "count"
+category = "expectation"
+caliber = "Number of research reports rated Overweight (增持) in the last 6 months"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "rating_neutral_count"
+cn = "中性评级数"
+type = "int"
+unit = "count"
+category = "expectation"
+caliber = "Number of research reports rated Neutral (中性) in the last 6 months"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "rating_reduce_count"
+cn = "减持评级数"
+type = "int"
+unit = "count"
+category = "expectation"
+caliber = "Number of research reports rated Underweight (减持) in the last 6 months"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "rating_sell_count"
+cn = "卖出评级数"
+type = "int"
+unit = "count"
+category = "expectation"
+caliber = "Number of research reports rated Sell (卖出) in the last 6 months"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "guidance_type"
+cn = "预告类型"
+type = "str"
+unit = "none"
+category = "expectation"
+caliber = "Earnings guidance type (pre-increase (预增) / slight increase (略增) / continued profit (续盈) / turnaround to profit (扭亏) / pre-decrease (预减) / first loss (首亏) / continued loss (续亏))"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "guidance_change_pct"
+cn = "预告净利润变动幅度"
+type = "percent"
+unit = "percent"
+category = "expectation"
+caliber = "Year-over-year change in net profit disclosed in the earnings guidance (%)"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "guidance_reason"
+cn = "业绩变动原因"
+type = "str"
+unit = "none"
+category = "expectation"
+caliber = "Verbatim reason for the change disclosed in the earnings guidance"
+applicable_markets = ["CN"]
+
+# ---------------------------------------------------------------- Quality flags

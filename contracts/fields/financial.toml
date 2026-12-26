@@ -1,0 +1,210 @@
+# =============================================================================
+# Global field registry -- financial
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "revenue"
+cn = "营业总收入"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Consolidated operating revenue (合并报表营业总收入), includes other operating income, before non-recurring gains and losses (非经常性损益) are deducted"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "revenue_yoy"
+cn = "营业总收入同比增长率"
+type = "percent"
+unit = "percent"
+category = "financial"
+caliber = "Growth rate of the cumulative operating revenue of the reporting period relative to the cumulative value of the same period of the prior year (%)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "cost_of_sales"
+cn = "营业成本"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Consolidated cost of sales (excludes period expenses)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "gross_profit"
+cn = "毛利润"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Operating revenue − cost of sales (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "gross_margin"
+cn = "销售毛利率"
+type = "percent"
+unit = "percent"
+category = "financial"
+caliber = "Gross profit / operating revenue × 100 (%)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "opex_sell"
+cn = "销售费用"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Selling expenses (销售费用) in the consolidated income statement (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "opex_admin"
+cn = "管理费用"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Administrative expenses (管理费用) in the consolidated income statement (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "opex_finance"
+cn = "财务费用"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Finance expenses (财务费用) in the consolidated income statement (cumulative basis; interest income is carried as a negative value)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "opex_rd"
+cn = "研发费用"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "R&D expenses (研发费用) in the consolidated income statement (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "operating_profit"
+cn = "营业利润"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Operating profit (营业利润) in the consolidated income statement (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "total_profit"
+cn = "利润总额"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Total profit (利润总额) in the consolidated income statement (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "income_tax"
+cn = "所得税费用"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Income tax expense (所得税费用) in the consolidated income statement (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "net_profit"
+cn = "净利润"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Net profit (净利润) in the consolidated income statement, including minority interest (少数股东损益) (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "net_profit_parent"
+cn = "归母净利润"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Net profit attributable to shareholders of the parent company (归母净利润) (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "net_profit_parent_yoy"
+cn = "归母净利润同比增长率"
+type = "percent"
+unit = "percent"
+category = "financial"
+caliber = "Growth rate of the cumulative net profit attributable to the parent company (归母净利润) of the reporting period relative to the cumulative value of the same period of the prior year (%)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "net_profit_deducted"
+cn = "扣非归母净利润"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "Net profit attributable to the parent company after excluding non-recurring gains and losses (扣非归母净利润) (cumulative basis)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "net_profit_deducted_yoy"
+cn = "扣非归母净利润同比增长率"
+type = "percent"
+unit = "percent"
+category = "financial"
+caliber = "Growth rate of the cumulative net profit attributable to the parent company excluding non-recurring items (扣非归母净利润) of the reporting period relative to the cumulative value of the same period of the prior year (%)"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "minority_equity"
+cn = "少数股东权益"
+type = "float"
+unit = "CNY"
+category = "financial"
+caliber = "The portion of total shareholders' equity (股东权益合计) attributable to minority shareholders"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "eps_basic"
+cn = "基本每股收益"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "financial"
+caliber = "Net profit attributable to the parent company / weighted average number of ordinary shares outstanding"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "eps_deducted"
+cn = "扣非每股收益"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "financial"
+caliber = "Net profit attributable to the parent company excluding non-recurring items / weighted average number of ordinary shares outstanding"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "eps_diluted"
+cn = "稀释每股收益"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "financial"
+caliber = "Net profit attributable to the parent company / weighted average number of diluted ordinary shares outstanding"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "bps"
+cn = "每股净资产"
+type = "float"
+unit = "CNY_PER_SHARE"
+category = "financial"
+caliber = "Equity attributable to the parent company / total share capital at period end"
+applicable_markets = ["CN", "HK", "US"]
+
+# ---------------------------------------------------------------- Financial - Profitability and quality

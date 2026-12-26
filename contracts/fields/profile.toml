@@ -1,0 +1,46 @@
+# =============================================================================
+# Global field registry -- profile
+# =============================================================================
+# Canonical field definitions shared across datasets. Each entry states the
+# measurement basis ("caliber") explicitly: the caliber travels with the data,
+# it is never normalised away downstream.
+#
+# Fields that require manual entry, and fields that have to be computed from
+# other stored facts, are deliberately absent -- see docs/contract.md.
+# =============================================================================
+
+[[field]]
+name = "listing_date"
+cn = "上市日期"
+type = "date"
+unit = "none"
+category = "profile"
+caliber = "The trading date on which the stock first listed after its initial public offering"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "founded_date"
+cn = "成立日期"
+type = "date"
+unit = "none"
+category = "profile"
+caliber = "The incorporation date recorded in the company registration"
+applicable_markets = ["CN", "HK", "US"]
+
+[[field]]
+name = "registered_capital"
+cn = "注册资金"
+type = "float"
+unit = "CNY"
+category = "profile"
+caliber = "Registered capital as recorded in the company registration"
+applicable_markets = ["CN"]
+
+[[field]]
+name = "actual_controller"
+cn = "实际控制人"
+type = "str"
+unit = "none"
+category = "profile"
+caliber = "Name of the company's actual controller (a snapshot; it changes when control changes)"
+applicable_markets = ["CN"]
