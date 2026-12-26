@@ -1,6 +1,6 @@
 [project]
 name = "alphabase"
-version = "0.1.0"
+dynamic = ["version"]
 description = "AlphaBase -- a local-first research data foundation: contract-driven, source-swappable market data store"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -11,6 +11,7 @@ classifiers = [
     "Intended Audience :: Financial and Insurance Industry",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Office/Business :: Financial :: Investment",
 ]
 dependencies = [
@@ -38,6 +39,9 @@ alphabase = "alphabase.cli:app"
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "alphabase.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["alphabase*"]
