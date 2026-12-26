@@ -32,6 +32,7 @@ followed (and reviewed) as written rules rather than habits:
 | [`.claude/rules/python.md`](.claude/rules/python.md) | code structure, typing, errors, I/O, tests, dependencies |
 | [`.claude/rules/commit-messages.md`](.claude/rules/commit-messages.md) | commit format — Conventional Commits, enforced by CI |
 | [`.claude/rules/versioning.md`](.claude/rules/versioning.md) | version bumps, the changelog, release steps |
+| [`.claude/rules/readme.md`](.claude/rules/readme.md) | what belongs in the README (a landing page, not a manual) |
 
 Check a commit message before committing:
 

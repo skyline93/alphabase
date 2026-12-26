@@ -23,9 +23,14 @@ meaning of its fields changes, whether or not the package is released.
   commits in a push or pull request.
 - `alphabase --version`.
 - A Chinese README (`README.zh-CN.md`); English remains the default.
+- `.claude/rules/readme.md`: what the README is for, and what stays out of it.
 
 ### Changed
 
+- The README was cut back to a landing page: install and a minimal
+  example above the fold, an honest scope section, and links out. The
+  development workflow, the lint and type checks, the file-size rule and the
+  directory tree moved to `CONTRIBUTING.md` and `.claude/rules/`.
 - The package version is now declared once, in `alphabase/__init__.py`;
   `pyproject.toml` reads it dynamically instead of repeating it.
 - CI runs the quality job on Python 3.11, 3.12 and 3.13, matching what the
